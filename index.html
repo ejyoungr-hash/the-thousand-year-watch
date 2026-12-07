@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>The Thousand-Year Watch — Chapter One</title>
+<style>
+  :root{
+    --font-size:19px;
+    --page-bg:#faf7f0;
+    --page-text:#1c1a17;
+    --page-muted:#7a7264;
+    --page-faint:#a89d8a;
+    --chrome-bg:#faf7f0;
+    --bar-border:#e3dccb;
+    --btn-bg:transparent;
+    --btn-border:#cfc6b0;
+    --btn-text:#3d382e;
+    --btn-active-bg:#3d382e;
+    --btn-active-text:#faf7f0;
+    --progress-track:#e3dccb;
+    --progress-fill:#8a7d63;
+    --bezel:#d8d2c4;
+    --shadow:0 10px 40px rgba(40,34,22,.18), 0 2px 8px rgba(40,34,22,.12);
+  }
+  body[data-theme="sepia"]{
+    --page-bg:#f3e9d2;
+    --page-text:#433422;
+    --page-muted:#8a7554;
+    --page-faint:#b3a077;
+    --chrome-bg:#f3e9d2;
+    --bar-border:#ddcda6;
+    --btn-border:#c4ae7f;
+    --btn-text:#433422;
+    --btn-active-bg:#433422;
+    --btn-active-text:#f3e9d2;
+    --progress-track:#ddcda6;
+    --progress-fill:#9a7f4f;
+    --bezel:#cfc0a0;
+  }
+  body[data-theme="dark"]{
+    --page-bg:#171512;
+    --page-text:#d8d2c4;
+    --page-muted:#8f887a;
+    --page-faint:#5d584e;
+    --chrome-bg:#171512;
+    --bar-border:#33302a;
+    --btn-border:#4a463d;
+    --btn-text:#d8d2c4;
+    --btn-active-bg:#d8d2c4;
+    --btn-active-text:#171512;
+    --progress-track:#33302a;
+    --progress-fill:#a89d8a;
+    --bezel:#26241f;
+    --shadow:0 10px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--bezel);
+    font-family:Georgia,'Iowan Old Style','Times New Roman',serif;
+    transition:background .35s ease;
+  }
+  /* ---------- device / page frame ---------- */
+  .device{
+    height:100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:stretch;
+  }
+  .page{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    max-width:700px;
+    height:100dvh;
+    background:var(--page-bg);
+    color:var(--page-text);
+    box-shadow:var(--shadow);
+    transition:background .35s ease,color .35s ease;
+    overflow:hidden;
+  }
+  @media (min-width:760px){
+    .device{padding:22px 16px}
+    .page{height:auto;border-radius:6px}
+  }
+  /* ---------- chrome (top + bottom bars) ---------- */
+  .chrome{transition:opacity .25s ease}
+  body.chrome-hidden .chrome{opacity:0;pointer-events:none}
+  .topbar{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 20px 8px;
+    border-bottom:1px solid var(--bar-border);
+    background:var(--chrome-bg);
+  }
+  .topbar .book-title{
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--page-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .topbar .chapter-label{
+    font-size:12px;
+    font-style:italic;
+    color:var(--page-faint);
+    white-space:nowrap;
+  }
+  @media (max-width:480px){ .topbar .chapter-label{display:none} }
+  /* ---------- reading surface ---------- */
+  .reader{
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:pan-y;
+  }
+  .page-content{
+    position:absolute;
+    inset:0;
+    padding:26px 30px 18px;
+    overflow:hidden;
+    font-size:var(--font-size);
+    line-height:1.72;
+  }
+  @media (max-width:480px){ .page-content{padding:20px 22px 12px} }
+  .page-content p{
+    margin:0 0 .55em;
+    text-align:justify;
+    hyphens:auto;
+    -webkit-hyphens:auto;
+  }
+  .page-content p.indent{text-indent:1.6em}
+  .page-content p.no-indent{text-indent:0}
+  .page-content .title-block{text-align:center;margin:6vh 0 2.2em}
+  .page-content .title-block .rule{
+    width:44px;height:1px;background:var(--page-faint);margin:0 auto 20px;
+  }
+  .page-content .title-block h1{
+    font-size:1.55em;
+    font-weight:normal;
+    letter-spacing:.06em;
+    margin:0 0 .45em;
+    line-height:1.25;
+  }
+  .page-content .title-block h2{
+    font-size:1.05em;
+    font-weight:normal;
+    font-style:italic;
+    color:var(--page-text);
+    margin:0 0 .9em;
+    line-height:1.35;
+  }
+  .page-content .title-block .sample-note{
+    font-size:.72em;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--page-muted);
+    margin:0;
+    text-align:center;
+    text-indent:0;
+  }
+  .page-content .section-break{
+    text-align:center;
+    text-indent:0;
+    color:var(--page-muted);
+    font-size:.9em;
+    letter-spacing:.35em;
+    margin:1em 0 1em;
+  }
+  .page-content .end-mark{
+    text-align:center;
+    text-indent:0;
+    color:var(--page-muted);
+    font-size:.85em;
+    letter-spacing:.3em;
+    margin-top:1.6em;
+  }
+  /* page-turn feel */
+  @keyframes turnNext{from{opacity:.15;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes turnPrev{from{opacity:.15;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+  .page-content.turn-next{animation:turnNext .22s ease-out}
+  .page-content.turn-prev{animation:turnPrev .22s ease-out}
+  @media (prefers-reduced-motion:reduce){
+    .page-content.turn-next,.page-content.turn-prev{animation:none}
+  }
+  /* tap-zone hints, shown briefly on load */
+  .zone-hint{
+    position:absolute;top:50%;transform:translateY(-50%);
+    color:var(--page-faint);font-size:26px;line-height:1;
+    opacity:0;pointer-events:none;transition:opacity .4s ease;
+    padding:16px 10px;
+  }
+  .zone-hint.left{left:2px}.zone-hint.right{right:2px}
+  body.show-hints .zone-hint{opacity:.55}
+  /* ---------- bottom bar ---------- */
+  .bottombar{
+    flex:0 0 auto;
+    background:var(--chrome-bg);
+    border-top:1px solid var(--bar-border);
+    padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  }
+  .progress-row{
+    display:flex;align-items:center;gap:12px;
+    font-size:12.5px;color:var(--page-muted);
+    font-variant-numeric:tabular-nums;
+    margin-bottom:8px;
+  }
+  .progress-row .loc{white-space:nowrap}
+  .progress-row .pct{white-space:nowrap;margin-left:auto}
+  .progress-track{
+    flex:1;height:3px;border-radius:2px;background:var(--progress-track);overflow:hidden;
+  }
+  .progress-fill{height:100%;background:var(--progress-fill);border-radius:2px;transition:width .25s ease}
+  .controls{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .controls .spacer{flex:1}
+  button{
+    font-family:inherit;
+    min-height:40px;min-width:44px;
+    padding:8px 13px;
+    border:1px solid var(--btn-border);
+    border-radius:999px;
+    background:var(--btn-bg);
+    color:var(--btn-text);
+    font-size:14px;
+    cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  }
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.32;cursor:default;transform:none}
+  button:focus-visible{outline:2px solid var(--progress-fill);outline-offset:2px}
+  .nav-btn{font-size:15px;padding:8px 18px}
+  .font-btn{font-weight:bold;letter-spacing:.02em}
+  .font-btn .small-a{font-size:11px}
+  .font-btn .big-a{font-size:18px}
+  .theme-group{display:flex;border:1px solid var(--btn-border);border-radius:999px;overflow:hidden}
+  .theme-group button{
+    border:0;border-radius:0;min-width:40px;padding:8px 11px;font-size:12.5px;
+  }
+  .theme-group button + button{border-left:1px solid var(--btn-border)}
+  .theme-group button[aria-pressed="true"]{background:var(--btn-active-bg);color:var(--btn-active-text)}
+  .swatch{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid var(--btn-border);vertical-align:-1px}
+  .swatch.light{background:#faf7f0}.swatch.sepia{background:#f3e9d2}.swatch.dark{background:#171512}
+  #measurer{
+    position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;
+    overflow:hidden;
+  }
+  #measurer .inner{
+    font-size:var(--font-size);line-height:1.72;
+    /* BFC: stop first/last child margins collapsing out of the measure,
+       which would under-report the height vs. the padded page */
+    overflow:hidden;
+  }
+  #measurer p{margin:0 0 .55em;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+  #measurer p.indent{text-indent:1.6em}
+  #measurer p.no-indent{text-indent:0}
+  #measurer .title-block{text-align:center;margin:6vh 0 2.2em}
+  #measurer .title-block .rule{width:44px;height:1px;background:#999;margin:0 auto 20px}
+  #measurer .title-block h1{font-size:1.55em;font-weight:normal;letter-spacing:.06em;margin:0 0 .45em;line-height:1.25}
+  #measurer .title-block h2{font-size:1.05em;font-weight:normal;font-style:italic;margin:0 0 .9em;line-height:1.35}
+  #measurer .title-block .sample-note{font-size:.72em;letter-spacing:.12em;text-transform:uppercase;margin:0;text-align:center;text-indent:0}
+  #measurer .section-break{text-align:center;text-indent:0;font-size:.9em;letter-spacing:.35em;margin:1em 0 1em}
+  #measurer .end-mark{text-align:center;text-indent:0;font-size:.85em;letter-spacing:.3em;margin-top:1.6em}
+  .loading{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--page-muted);font-style:italic;font-size:15px;background:var(--page-bg);z-index:5;
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="device">
+  <div class="page" id="pageFrame">
+    <div class="topbar chrome">
+      <span class="book-title">The Thousand-Year Watch</span>
+      <span class="chapter-label">Chapter One · The City of Light</span>
+    </div>
+
+    <div class="reader" id="reader" aria-label="Book page. Tap right side for next page, left side for previous page.">
+      <div class="page-content" id="pageContent"></div>
+      <div class="loading" id="loading">Opening the book…</div>
+      <div class="zone-hint left" aria-hidden="true">‹</div>
+      <div class="zone-hint right" aria-hidden="true">›</div>
+    </div>
+
+    <div class="bottombar chrome">
+      <div class="progress-row">
+        <span class="loc" id="locLabel">Page 1 of 1</span>
+        <div class="progress-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <span class="pct" id="pctLabel">0%</span>
+      </div>
+      <div class="controls">
+        <button class="nav-btn" id="prevBtn" type="button" aria-label="Previous page">‹ Prev</button>
+        <button class="nav-btn" id="nextBtn" type="button" aria-label="Next page">Next ›</button>
+        <span class="spacer"></span>
+        <button class="font-btn" id="fontDown" type="button" aria-label="Decrease font size"><span class="small-a">A</span>−</button>
+        <button class="font-btn" id="fontUp" type="button" aria-label="Increase font size"><span class="big-a">A</span>+</button>
+        <div class="theme-group" role="group" aria-label="Page theme">
+          <button type="button" data-theme-btn="light" aria-pressed="true"><span class="swatch light"></span> Light</button>
+          <button type="button" data-theme-btn="sepia" aria-pressed="false"><span class="swatch sepia"></span> Sepia</button>
+          <button type="button" data-theme-btn="dark" aria-pressed="false"><span class="swatch dark"></span> Dark</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Book source (verbatim sample chapter) ============ -->
+<div id="source" hidden>
+  <div data-block="title">
+    <div class="title-block">
+      <div class="rule"></div>
+      <h1>The Thousand-Year Watch</h1>
+      <h2>Chapter One: The City of Light</h2>
+      <p class="sample-note">Sample chapter — Dec 6, 2026</p>
+    </div>
+  </div>
+  <p data-block="para">You have heard my voice before, though you did not know my name.</p>
+  <p data-block="para">I was there when the ember woke beneath the meadow. I was there when the boy dug his fence post hole and the light showed him a map burned into the air. I told that story the way I have told it for a thousand years, in pieces, to whoever would listen.</p>
+  <p data-block="para">But I have never told the beginning. Perhaps because the beginning is the part I failed.</p>
+  <p data-block="para">I was seventeen the last year of the city, and I believed it would stand forever. Everyone did. That was the first mistake, and we made it together.</p>
+  <p data-block="para">The city had no name that mattered. Names are for places you can lose. We simply called it the City, the way you call your mother Mother, and it rose out of the plain in towers of glass so tall that their tops were lost in morning cloud. Cars moved between them on rivers of light. Robots walked the avenues below, polishing, carrying, mending, greeting us by name in voices like warm bells. At night the towers lit from within, floor by floor, until the whole city glowed like a coal held in cupped hands.</p>
+  <p data-block="para">That light came from the Ember Heart.</p>
+  <p data-block="para">It burned at the center of everything, in a chamber of white stone beneath the tallest tower — the one room in the city built of something older than glass. The Heart was no larger than a man's fist. It did not flicker. It did not consume. It simply burned, the way the sun burns, and everything we had — the towers, the cars, the robots, the voices that crossed the sky — drank from it and lived.</p>
+  <p data-block="para">We had not made it. That is the part we forgot. Our grandfathers' grandfathers had found it burning in the earth and built the city around it the way men build a house around a well. For a while, we remembered to be grateful.</p>
+  <p data-block="para">Then we got used to it.</p>
+  <p data-block="para">If you had walked the avenues that last year, you would have seen how completely we trusted the light. Bakers opened their shops before dawn because the ovens never cooled. Children rode the moving walkways to school alone, following ribbons of gold laid into the pavement, certain the city would carry them where they needed to go. Old men slept on benches in the glass gardens with their hats over their faces. Doors opened at the touch of a palm. No one carried a lamp. No one thought to ask what would happen if the light ever refused us.</p>
+  <p data-block="para">I passed a woman that morning guiding her blind father across the avenue, and neither of them hurried, because the traffic above had already slowed to let them cross. A maintenance robot repaired a cracked pane fifty floors up, hanging in the bright air like a spider on a thread of light. In the market arcade, screens the size of walls showed the weather, the traffic, and the faces of people in cities so far away that their morning was our night. Their voices reached us before their words had finished leaving their mouths. We called that ordinary. We called everything the Heart gave us ordinary, and perhaps that was how we began to lose it: not with hatred, and not with greed, but with the quiet belief that a gift owed us another day.</p>
+  <p data-block="para">At night, when my duties were done, I used to climb to the roof of the guard post and watch the towers light one by one. The children in the avenue below counted them aloud, as if the city were a story being told in the right order. Robots moved along the high walkways with their lamps dimmed, out of courtesy to the stars, though the stars were hard to see for all our shining. Somewhere below, a street musician played an instrument older than the towers, and the sound rose between the glass walls and came back changed, as if the city itself were humming along.</p>
+  <p data-block="para">I loved that city. I want that understood before I tell you how it fell. I did not love it because it was perfect. I loved it because it was home, and because every light in every window meant someone inside was cooking, or reading, or arguing, or putting a child to bed. A thousand years later, I can still see those windows when I close my eyes. That is the trouble with living as long as I have. The dead do not stay in the past. They light their windows, and they wait for you to notice.</p>
+  <div data-block="section"></div>
+  <p data-block="para">Captain Alden Vale walked the dawn patrol the way he walked everywhere: like the ground owed him an explanation. I followed two steps behind with his cloak over my arm and a slate in my hand, because I was his squire, and because a captain of the guard is required to have a chronicler, and because no one else wanted the job.</p>
+  <p data-block="para">Alden walked the same route every dawn, and the city set its clocks by him. Shopkeepers raised their shutters as he passed. Children on their way to the walkways straightened and saluted, and Alden returned each salute as gravely as if it had come from a general. He knew which rail on the east stair was loose, which delivery robot had a wheel that clicked, and which old woman on the ninth avenue would pretend she did not need help carrying her parcels until he took them from her without asking.</p>
+  <p data-block="para">"Morning, Captain," the baker called from her doorway, flour to her elbows. "Nothing to report, I hope," she said.</p>
+  <p data-block="para">"Nothing yet," Alden said. "Keep it that way," he told her.</p>
+  <p data-block="para">The baker laughed and said, "We leave that to you, Captain."</p>
+  <p data-block="para">Alden did not laugh back, but he slowed half a step, which for him was nearly the same thing. People trusted him the way they trusted the light, without thinking about it. They believed that if Alden Vale was walking the avenue, the avenue was safe. I do not think he ever understood that kind of trust. He only understood duty, and he carried it the way other men carried a name.</p>
+  <p data-block="para">"Write this down," Alden said, without looking back.</p>
+  <p data-block="para">I raised the slate. "Ready, Captain," I said.</p>
+  <p data-block="para">"Nothing happened," Alden said.</p>
+  <p data-block="para">I lowered the slate. "You say that every morning," I said.</p>
+  <p data-block="para">"And every morning I am right," Alden said. "That is the job, boy. Nothing happens, because we are here. The day something happens, we have failed."</p>
+  <p data-block="para">Unit-7 rolled up beside us on its single polished wheel, carrying Alden's breakfast on a tray it had no business balancing as well as it did. "Good morning, Captain Vale. Good morning, Squire. The Heart burns steady. Traffic flows at ninety-eight percent. Chancellor Voss has requested your presence at the ninth hour," Unit-7 said.</p>
+  <p data-block="para">"Tell the Chancellor I am on patrol," Alden said.</p>
+  <p data-block="para">"I have told him, Captain," Unit-7 said. "He said, and I quote, 'He is always on patrol.'"</p>
+  <p data-block="para">For just a moment, Alden almost smiled. I wrote that down. He would have denied it.</p>
+  <div data-block="section"></div>
+  <p data-block="para">We crossed the plaza beneath the council tower, where the morning notices hung in the air in letters of pale gold. Most were ordinary things: traffic warnings, market prices, a lost child already found. But the largest notice belonged to Chancellor Voss, and it had been there for a week.</p>
+  <p data-block="para">FAIR LIGHT FOR EVERY HOME, it said. Beneath the words, a tower window and a small house stood side by side, both shining with the same brightness. It was a beautiful picture. That was what made it dangerous.</p>
+  <p data-block="para">A man in a council coat stood reading it with his arms folded. "At last," the man said. "Why should the upper towers burn all night while my street dims at supper?" he asked.</p>
+  <p data-block="para">A woman carrying a basket of machine parts stopped beside him. "Your street dims because the Heart gives what is needed," the woman said. "Count it, and someone will decide you need less," she told him.</p>
+  <p data-block="para">"Someone already decides," the man said. "I only want to see the numbers," he said.</p>
+  <p data-block="para">The woman shook her head and said, "Numbers are how they teach you to be grateful for less."</p>
+  <p data-block="para">Alden stopped between them, not unkindly, and the argument died the way arguments usually died when he was standing nearby. "The vote is today," Alden said. "Until then, the avenue is for walking," he told them.</p>
+  <p data-block="para">They moved on in opposite directions. Unit-7 watched them go, its tray still perfectly level. "Public disagreement has risen eleven percent this month," Unit-7 said. "Shall I record it as something happening, Captain?" Unit-7 asked.</p>
+  <p data-block="para">"No," Alden said. "Record it as weather," he said.</p>
+  <div data-block="section"></div>
+  <p data-block="para">We climbed to the Heart chamber as the sun came up, because Alden inspected it every morning himself, though there was a whole order of keepers whose only task was the Heart. He did not trust a thing he could not see. It was his strength. In the end, it was also the thing that broke him, but that is later. That morning he was only a man doing his rounds, and I was only a boy carrying his cloak.</p>
+  <p data-block="para">The way down to the Heart chamber was older than the towers. We left the glass lift behind and descended a stair cut through white stone, where the air grew cool and the sounds of the city faded one by one: first the traffic, then the voices, then even the soft chiming of the robots. At the bottom, two keepers stood at the chamber door in plain gray coats. They bowed to Alden, not because he outranked them, but because he was the only man outside their order who came down every morning to look at the thing he guarded.</p>
+  <p data-block="para">The keepers worked in shifts, day and night, year after year. Some tended the machinery that carried the Heart's light up into the city. Some kept the great book, writing down every change in its burning, though in a thousand years it had never changed. Some simply sat with it, because the first keeper had written that the Heart should never be left alone, and no one in the order was willing to be the first to disobey her.</p>
+  <p data-block="para">Mira had been coming down those stairs since she was nine years old, holding her grandmother's hand. Her grandmother had kept the chamber for fifty years, and before her, Mira's great-grandmother, and so on back farther than the family could count without the book. Other children learned the city from its screens. Mira learned it from below, listening to the hum that ran through the stone like a second heartbeat.</p>
+  <p data-block="para">"She heard it before she could read," her grandmother used to say. "The rest of us learned the instruments. Mira learned the Heart," her grandmother said.</p>
+  <p data-block="para">That was why the other keepers trusted her, and why some of them feared her a little. Instruments could be argued with. Mira could not. When she said the Heart hummed wrong at night, the oldest keeper in the order had gone quiet and closed the great book without writing anything down.</p>
+  <p data-block="para">Mira Solace was already there, sleeves rolled to the elbow, her hands in the machinery that ringed the Heart like a crown. She was the youngest keeper ever appointed and the only one who talked to the Heart while she worked, low and steady, the way you talk to a horse that might startle.</p>
+  <p data-block="para">"You're early," Mira said, without looking up.</p>
+  <p data-block="para">"You're still here," Alden said. "You were here at midnight."</p>
+  <p data-block="para">"It hums wrong at night," Mira said. She withdrew her hands and wiped them on her apron, leaving streaks of gold dust. "Listen," she said.</p>
+  <p data-block="para">We listened. The Heart burned in its stone cradle, and its light filled the chamber and made the dust in the air look like slow sparks. I heard nothing. Alden heard nothing. But Mira stood with her head tilted and her eyes closed, and I understood, the way you understand weather coming, that she was hearing something we could not.</p>
+  <p data-block="para">"It knows," Mira said quietly.</p>
+  <p data-block="para">"Knows what?" I asked.</p>
+  <p data-block="para">She opened her eyes and looked at Alden, not at me. "The Chancellor's measure," Mira said. "The vote is today. He wants to meter the light, Alden. Count it. Divide it into shares and sell the shares back to the people who live by it." She shook her head slowly, and Mira went on. "You cannot divide a gift. The moment you try to own it, it stops being what it was."</p>
+  <p data-block="para">"Voss believes control is safety," Alden said.</p>
+  <p data-block="para">"Voss believes control is control," Mira said. She stepped closer to the Heart, and its light moved across her face like sunrise, and Mira continued. "My grandmother kept this chamber. Her grandmother kept it before her. Do you know what the first keeper wrote in the book? Not instructions. Not measurements." She looked at me then, and I have carried her words for a thousand years, so I will set them down exactly.</p>
+  <p data-block="para">"She wrote," Mira said, "<em>It is not ours. We are its.</em>"</p>
+  <p data-block="para">Alden looked at the Heart for a long moment. "If the vote passes," Alden said, "the council will order the guard to protect the metering stations," he said.</p>
+  <p data-block="para">"I know," Mira said.</p>
+  <p data-block="para">"And I will obey the order," Alden said. "That is what a captain does," he said.</p>
+  <p data-block="para">Mira turned to face him then. "You guard the city, Alden," Mira said. "Not the council. There is a difference, even if the council has forgotten it," she said.</p>
+  <p data-block="para">"I guard what I am told to guard," Alden said, but he said it to the Heart, not to her.</p>
+  <p data-block="para">"No," Mira said gently. "You guard what you believe is worth guarding. That is why you come down here every morning. That is why the keepers bow when you pass," she said.</p>
+  <p data-block="para">I wrote none of that down. Some things a chronicler knows are not for the slate. Alden stood with his hand resting on the stone cradle, close enough to feel the Heart's warmth through his glove, and for the first time I wondered whether duty was a strong enough thing to hold a man when the orders and the truth pulled in opposite directions.</p>
+  <p data-block="para">The ninth hour bell rang somewhere above us, through glass and cloud. Alden straightened his cloak on my arm out of habit, though he was not wearing it, and turned for the door.</p>
+  <p data-block="para">"Write this down," Alden said.</p>
+  <p data-block="para">I raised the slate. "Ready, Captain," I said.</p>
+  <p data-block="para">"Nothing happened," Alden said.</p>
+  <p data-block="para">But that morning, for the first time in all my mornings following him, I did not believe him. And somewhere beneath the tallest tower in the world, in a chamber of white stone, the Ember Heart burned on — steady, and patient, and waiting to see what we would do.</p>
+  <p data-block="end"><span class="end-mark">· · ·</span></p>
+</div>
+
+<div id="measurer" aria-hidden="true"><div class="inner" id="measurerInner"></div></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_PAGE = "tyw-page-v1";
+  var LS_FONT = "tyw-font-v1";
+  var LS_THEME = "tyw-theme-v1";
+  var FONT_STEPS = [16,17,18,19,20,21,22,24];
+  var DEFAULT_FONT_IDX = 3; // 19px
+
+  var reader = document.getElementById("reader");
+  var pageContent = document.getElementById("pageContent");
+  var loading = document.getElementById("loading");
+  var measurer = document.getElementById("measurer");
+  var measurerInner = document.getElementById("measurerInner");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var locLabel = document.getElementById("locLabel");
+  var pctLabel = document.getElementById("pctLabel");
+  var progressFill = document.getElementById("progressFill");
+  var progressBar = document.getElementById("progressBar");
+  var fontDown = document.getElementById("fontDown");
+  var fontUp = document.getElementById("fontUp");
+
+  // ---- collect source blocks ----
+  var sourceNodes = document.querySelectorAll("#source > [data-block]");
+  var blocks = [];
+  sourceNodes.forEach(function(node){
+    var type = node.getAttribute("data-block");
+    if(type === "title"){
+      blocks.push({ type:"title", html: node.innerHTML });
+    } else if(type === "section"){
+      blocks.push({ type:"section", html: '<p class="section-break">• • •</p>' });
+    } else if(type === "end"){
+      blocks.push({ type:"end", html: '<p class="end-mark">· · ·</p>' });
+    } else {
+      blocks.push({ type:"para", html: node.innerHTML });
+    }
+  });
+
+  // ---- restore settings ----
+  var fontIdx = DEFAULT_FONT_IDX;
+  var theme = "light";
+  var savedPage = 0;
+  try{
+    var f = parseInt(localStorage.getItem(LS_FONT), 10);
+    if(!isNaN(f) && f >= 0 && f < FONT_STEPS.length) fontIdx = f;
+    var t = localStorage.getItem(LS_THEME);
+    if(t === "light" || t === "sepia" || t === "dark") theme = t;
+    var p = parseInt(localStorage.getItem(LS_PAGE), 10);
+    if(!isNaN(p) && p >= 0) savedPage = p;
+  }catch(e){}
+
+  var pages = [];
+  var current = 0;
+
+  function save(key, val){
+    try{ localStorage.setItem(key, String(val)); }catch(e){}
+  }
+
+  function applyFont(){
+    document.documentElement.style.setProperty("--font-size", FONT_STEPS[fontIdx] + "px");
+    fontDown.disabled = fontIdx <= 0;
+    fontUp.disabled = fontIdx >= FONT_STEPS.length - 1;
+    save(LS_FONT, fontIdx);
+  }
+
+  function applyTheme(){
+    document.body.setAttribute("data-theme", theme);
+    document.querySelectorAll("[data-theme-btn]").forEach(function(btn){
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-btn") === theme ? "true" : "false");
+    });
+    save(LS_THEME, theme);
+  }
+
+  // ---- pagination ----
+  function paraHTML(html, isStart){
+    return '<p class="' + (isStart ? "indent" : "no-indent") + '">' + html + "</p>";
+  }
+
+  function paginate(){
+    var availW = pageContent.clientWidth;
+    var availH = pageContent.clientHeight;
+    if(availW < 50 || availH < 50){ return false; }
+    var cs = window.getComputedStyle(pageContent);
+    var padL = parseFloat(cs.paddingLeft), padR = parseFloat(cs.paddingRight);
+    var padT = parseFloat(cs.paddingTop), padB = parseFloat(cs.paddingBottom);
+    var innerW = availW - padL - padR;
+    var innerH = availH - padT - padB - 4; /* small safety inset so the last line never kisses the bar */
+
+    measurer.style.width = innerW + "px";
+    measurerInner.style.width = innerW + "px";
+
+    function heightOf(html){
+      measurerInner.innerHTML = html;
+      return measurerInner.scrollHeight;
+    }
+    function fits(html){ return heightOf(html) <= innerH + 1; }
+
+    var result = [];
+    var cur = [];       // array of html strings on current page
+    var curHTML = "";
+
+    function pushPage(){
+      if(cur.length){ result.push(cur.join("")); }
+      cur = []; curHTML = "";
+    }
+    function tryAdd(html){
+      var test = curHTML + html;
+      if(fits(test)){ cur.push(html); curHTML = test; return true; }
+      return false;
+    }
+
+    // Splits a paragraph's inner HTML by words (tags kept intact by splitting only text segments is complex;
+    // our paragraphs are plain text except one <em> in a short line that never needs splitting).
+    function splitPara(html, isStart){
+      // returns array of fragment html strings, each fitting an empty page (except possibly with current content for first)
+      var words = html.split(/\s+/);
+      var frags = [];
+      var rest = words.slice();
+      var first = true;
+      while(rest.length){
+        // binary search largest prefix that fits alongside cur (for first frag) or empty page
+        var base = first ? curHTML : "";
+        var lo = 0, hi = rest.length, best = 0;
+        while(lo <= hi){
+          var mid = Math.floor((lo + hi) / 2);
+          var cand = base + paraHTML(rest.slice(0, mid).join(" "), first && isStart);
+          if(fits(cand)){ best = mid; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        if(best === 0){
+          if(first && cur.length){
+            // nothing fits on this page; caller should push page first
+            return null;
+          }
+          // single word longer than a page (shouldn't happen): force one word
+          best = 1;
+        }
+        frags.push(paraHTML(rest.slice(0, best).join(" "), first && isStart));
+        rest = rest.slice(best);
+        first = false;
+      }
+      return frags;
+    }
+
+    var firstParaSeen = false;
+    var afterBreak = true;
+    for(var i = 0; i < blocks.length; i++){
+      var b = blocks[i];
+      if(b.type === "title"){
+        if(!tryAdd(b.html)){ pushPage(); tryAdd(b.html); }
+        afterBreak = true;
+        continue;
+      }
+      if(b.type === "section"){
+        if(!tryAdd(b.html)){ pushPage(); tryAdd(b.html); }
+        afterBreak = true;
+        continue;
+      }
+      if(b.type === "end"){
+        if(!tryAdd(b.html)){ pushPage(); tryAdd(b.html); }
+        continue;
+      }
+      // paragraph — first para of the chapter and first para after a section break: no indent
+      var isStart = afterBreak ? false : true;
+      var html = paraHTML(b.html, isStart);
+      if(tryAdd(html)){ firstParaSeen = true; afterBreak = false; continue; }
+      // doesn't fit in remaining space
+      if(cur.length && !curHTML){
+        // unreachable
+      }
+      // If it fits on an empty page, move whole paragraph to next page
+      var savedCur = cur.slice(), savedHTML = curHTML;
+      cur = []; curHTML = "";
+      if(fits(html)){
+        result.push(savedHTML);
+        cur = [html]; curHTML = html;
+        firstParaSeen = true; afterBreak = false;
+        continue;
+      }
+      // Too long even for an empty page (large font): restore and split across pages
+      cur = savedCur; curHTML = savedHTML;
+      var frags = splitPara(b.html, isStart);
+      if(frags === null){
+        pushPage();
+        frags = splitPara(b.html, isStart);
+      }
+      for(var fi = 0; fi < frags.length; fi++){
+        if(!tryAdd(frags[fi])){ pushPage(); tryAdd(frags[fi]); }
+        if(fi < frags.length - 1) pushPage();
+      }
+      firstParaSeen = true; afterBreak = false;
+    }
+    pushPage();
+    measurerInner.innerHTML = "";
+    pages = result.length ? result : [""];
+    return true;
+  }
+
+  // ---- rendering ----
+  function render(dir){
+    if(current < 0) current = 0;
+    if(current > pages.length - 1) current = pages.length - 1;
+    pageContent.innerHTML = pages[current];
+    pageContent.classList.remove("turn-next","turn-prev");
+    if(dir){
+      void pageContent.offsetWidth;
+      pageContent.classList.add(dir > 0 ? "turn-next" : "turn-prev");
+    }
+    var total = pages.length;
+    var pct = total ? Math.round(((current + 1) / total) * 100) : 0;
+    locLabel.textContent = "Page " + (current + 1) + " of " + total;
+    pctLabel.textContent = pct + "%";
+    progressFill.style.width = pct + "%";
+    progressBar.setAttribute("aria-valuenow", pct);
+    prevBtn.disabled = current <= 0;
+    nextBtn.disabled = current >= total - 1;
+    save(LS_PAGE, current);
+  }
+
+  function nextPage(){ if(current < pages.length - 1){ current++; render(1); } }
+  function prevPage(){ if(current > 0){ current--; render(-1); } }
+
+  function repaginate(keepRatio){
+    var ratio = pages.length > 1 ? current / (pages.length - 1) : 0;
+    if(paginate()){
+      current = keepRatio ? Math.round(ratio * (pages.length - 1)) : Math.min(savedPage, pages.length - 1);
+      render(0);
+      loading.style.display = "none";
+    }
+  }
+
+  // ---- events ----
+  prevBtn.addEventListener("click", function(e){ e.stopPropagation(); prevPage(); });
+  nextBtn.addEventListener("click", function(e){ e.stopPropagation(); nextPage(); });
+  fontDown.addEventListener("click", function(){
+    if(fontIdx > 0){ fontIdx--; applyFont(); repaginate(true); }
+  });
+  fontUp.addEventListener("click", function(){
+    if(fontIdx < FONT_STEPS.length - 1){ fontIdx++; applyFont(); repaginate(true); }
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      theme = btn.getAttribute("data-theme-btn");
+      applyTheme();
+    });
+  });
+
+  reader.addEventListener("click", function(e){
+    var rect = reader.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width;
+    if(x < 0.32){ prevPage(); }
+    else if(x > 0.68){ nextPage(); }
+    else { document.body.classList.toggle("chrome-hidden"); }
+  });
+
+  // swipe
+  var touchX = null, touchY = null;
+  reader.addEventListener("touchstart", function(e){
+    if(e.touches.length === 1){ touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }
+  }, {passive:true});
+  reader.addEventListener("touchend", function(e){
+    if(touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) nextPage(); else prevPage();
+    }
+    touchX = null; touchY = null;
+  }, {passive:true});
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight" || e.key === " " || e.key === "PageDown"){ e.preventDefault(); nextPage(); }
+    else if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); prevPage(); }
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ repaginate(true); }, 180);
+  });
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){ repaginate(true); }, 250);
+  });
+
+  // ---- init ----
+  applyTheme();
+  applyFont();
+  // wait a tick so layout (fonts, dvh) settles before measuring
+  requestAnimationFrame(function(){
+    setTimeout(function(){
+      repaginate(false);
+      // brief tap-zone hints
+      document.body.classList.add("show-hints");
+      setTimeout(function(){ document.body.classList.remove("show-hints"); }, 2200);
+    }, 30);
+  });
+})();
+</script>
+<!-- Real view counter (GitHub copy only) -->
+<p id="view-counter" style="text-align:center;font-size:12px;color:#888;margin:24px 0 8px;">Views: <span id="view-count">&hellip;</span></p>
+<script>
+(function(){var el=document.getElementById('view-count');if(!el)return;var c=new AbortController();var t=setTimeout(function(){c.abort()},15000);fetch('https://countapi.mileshilliard.com/api/v1/hit/ejyoungr-hash-the-thousand-year-watch',{signal:c.signal}).then(function(r){return r.json()}).then(function(d){clearTimeout(t);el.textContent=Number(d.value).toLocaleString()}).catch(function(){clearTimeout(t);el.textContent='\u2013'})})();
+</script>
+</body>
+</html>
